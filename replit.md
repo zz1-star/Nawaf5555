@@ -16,6 +16,23 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Artifacts
+
+### POS System (`artifacts/pos-system`)
+- **Type**: React + Vite web app (frontend-only, no backend)
+- **Preview path**: `/`
+- **Description**: Arabic RTL Point of Sale system for fast-food restaurants
+- **Features**:
+  - Product management (CRUD) with localStorage persistence
+  - Cashier view with product grid and cart sidebar
+  - Category filtering (dynamic categories from products)
+  - Cart with quantity controls, item removal, clear all
+  - Order completion with total in SAR (ر.س)
+  - Image upload (base64 in localStorage)
+  - Responsive design (desktop + mobile)
+  - Seeded with 5 default products
+- **No backend**: All data stored in localStorage, no API calls
+
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages
