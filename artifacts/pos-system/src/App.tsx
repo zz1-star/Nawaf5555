@@ -1,6 +1,6 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
-import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "sonner";
 import NotFound from "@/pages/not-found";
 import POSPage from "@/pages/pos";
 import ProductsPage from "@/pages/products";
@@ -21,7 +21,7 @@ function App() {
       <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
         <Router />
       </WouterRouter>
-      <Toaster />
+      <Toaster position="top-center" richColors />
     </TooltipProvider>
   );
 }

@@ -91,11 +91,12 @@ export default function ProductsPage() {
   };
 
   const onSubmit = (data: ProductFormValues) => {
+    const productData = { ...data, image: data.image ?? "" };
     if (editingProduct) {
-      updateProduct(editingProduct.id, data);
+      updateProduct(editingProduct.id, productData);
       toast.success("تم تحديث المنتج بنجاح");
     } else {
-      addProduct(data);
+      addProduct(productData);
       toast.success("تم إضافة المنتج بنجاح");
     }
     setIsFormOpen(false);

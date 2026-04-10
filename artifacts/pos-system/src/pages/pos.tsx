@@ -4,8 +4,7 @@ import { useProducts, Product } from "@/hooks/use-products";
 import { useCart } from "@/hooks/use-cart";
 import { formatPrice } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Plus, Minus, Trash2, CheckCircle2 } from "lucide-react";
+import { Plus, Minus, Trash2, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 
@@ -27,163 +26,370 @@ export default function POSPage() {
   const handleCheckout = () => {
     if (cart.length === 0) return;
     clearCart();
-    toast.success("تم إتمام الطلب بنجاح", {
-      icon: <CheckCircle2 className="h-5 w-5 text-green-500" />
-    });
+    toast.success("تم إتمام الطلب بنجاح");
   };
 
   return (
     <Layout>
-      <div className="flex w-full h-[calc(100vh-4rem)]">
+      <div style={{ display: "flex", width: "100%", height: "calc(100vh - 4rem)", overflow: "hidden" }}>
+
         {/* Products Area */}
-        <div className="flex-1 flex flex-col min-w-0 bg-secondary/30">
-          <div className="p-4 border-b bg-card">
-            <ScrollArea className="w-full whitespace-nowrap" type="scroll">
-              <div className="flex w-max space-x-2 space-x-reverse p-1">
-                {categories.map(category => (
-                  <Button
-                    key={category}
-                    variant={selectedCategory === category ? "default" : "outline"}
-                    className="rounded-full px-6"
-                    onClick={() => setSelectedCategory(category)}
-                  >
-                    {category}
-                  </Button>
-                ))}
-              </div>
-            </ScrollArea>
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, background: "hsl(var(--secondary) / 0.3)" }}>
+
+          {/* Category Filters */}
+          <div style={{ padding: "12px 16px", borderBottom: "1px solid hsl(var(--border))", background: "hsl(var(--card))", overflowX: "auto", whiteSpace: "nowrap" }}>
+            <div style={{ display: "inline-flex", gap: 8 }}>
+              {categories.map(category => (
+                <button
+                  key={category}
+                  onClick={() => setSelectedCategory(category)}
+                  style={{
+                    padding: "6px 20px",
+                    borderRadius: 9999,
+                    border: selectedCategory === category ? "none" : "1px solid hsl(var(--border))",
+                    background: selectedCategory === category ? "hsl(var(--primary))" : "transparent",
+                    color: selectedCategory === category ? "hsl(var(--primary-foreground))" : "hsl(var(--foreground))",
+                    fontWeight: 500,
+                    cursor: "pointer",
+                    fontSize: 14,
+                    transition: "all 0.15s",
+                    whiteSpace: "nowrap",
+                    fontFamily: "inherit",
+                  }}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <ScrollArea className="flex-1 p-4">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 pb-8">
+          {/* Product Grid */}
+          <div style={{ flex: 1, overflowY: "auto", padding: 16 }}>
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
+              gap: 16,
+              paddingBottom: 32
+            }}>
               {filteredProducts.map(product => (
                 <button
                   key={product.id}
-                  onClick={() => addToCart(product)}
-                  className="flex flex-col text-right group relative overflow-hidden rounded-xl border bg-card p-3 shadow-sm transition-all hover:shadow-md hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  onClick={() => {
+                    addToCart(product);
+                  }}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    textAlign: "right",
+                    borderRadius: 12,
+                    border: "1px solid hsl(var(--border))",
+                    background: "hsl(var(--card))",
+                    padding: 12,
+                    cursor: "pointer",
+                    transition: "box-shadow 0.15s, border-color 0.15s, transform 0.1s",
+                    boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
+                    fontFamily: "inherit",
+                    position: "relative",
+                    overflow: "hidden",
+                  }}
+                  onMouseEnter={e => {
+                    (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 4px 12px rgba(0,0,0,0.12)";
+                    (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(var(--primary) / 0.5)";
+                    (e.currentTarget as HTMLButtonElement).style.transform = "translateY(-2px)";
+                  }}
+                  onMouseLeave={e => {
+                    (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 1px 3px rgba(0,0,0,0.06)";
+                    (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(var(--border))";
+                    (e.currentTarget as HTMLButtonElement).style.transform = "translateY(0)";
+                  }}
+                  onMouseDown={e => {
+                    (e.currentTarget as HTMLButtonElement).style.transform = "scale(0.97)";
+                  }}
+                  onMouseUp={e => {
+                    (e.currentTarget as HTMLButtonElement).style.transform = "translateY(-2px)";
+                  }}
                 >
-                  <div className="aspect-square w-full rounded-lg overflow-hidden mb-3 bg-muted">
+                  {/* Product Image */}
+                  <div style={{
+                    width: "100%",
+                    aspectRatio: "1 / 1",
+                    borderRadius: 8,
+                    overflow: "hidden",
+                    marginBottom: 10,
+                    background: "hsl(var(--primary) / 0.08)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "hsl(var(--primary) / 0.3)",
+                    fontSize: 13,
+                  }}>
                     {product.image ? (
-                      <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-transform group-hover:scale-105" />
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                        draggable={false}
+                      />
                     ) : (
-                      <div className="w-full h-full bg-primary/10 flex items-center justify-center text-primary/40">
-                        صورة
-                      </div>
+                      <span>صورة</span>
                     )}
                   </div>
-                  <div className="font-semibold text-sm line-clamp-2 leading-tight mb-1">
+
+                  {/* Product Name */}
+                  <div style={{
+                    fontWeight: 600,
+                    fontSize: 14,
+                    lineHeight: 1.4,
+                    color: "hsl(var(--foreground))",
+                    marginBottom: 6,
+                    overflow: "hidden",
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                  }}>
                     {product.name}
                   </div>
-                  <div className="mt-auto flex items-center justify-between w-full">
-                    <span className="font-bold text-primary">{formatPrice(product.price)}</span>
+
+                  {/* Product Price */}
+                  <div style={{
+                    fontWeight: 700,
+                    fontSize: 15,
+                    color: "hsl(var(--primary))",
+                    marginTop: "auto",
+                  }}>
+                    {formatPrice(product.price)}
                   </div>
                 </button>
               ))}
+
               {filteredProducts.length === 0 && (
-                <div className="col-span-full py-12 text-center text-muted-foreground flex flex-col items-center">
-                  <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-                    <span className="text-2xl">🍽️</span>
-                  </div>
-                  <p>لا توجد منتجات في هذا القسم</p>
+                <div style={{
+                  gridColumn: "1 / -1",
+                  padding: "48px 0",
+                  textAlign: "center",
+                  color: "hsl(var(--muted-foreground))",
+                }}>
+                  لا توجد منتجات في هذا القسم
                 </div>
               )}
             </div>
-          </ScrollArea>
+          </div>
         </div>
 
         {/* Cart Sidebar */}
-        <div className="w-[380px] shrink-0 border-r bg-card flex flex-col h-full shadow-[-4px_0_24px_-12px_rgba(0,0,0,0.1)] z-10">
-          <div className="p-4 border-b flex items-center justify-between bg-muted/30">
-            <h2 className="font-bold text-lg">الطلب الحالي</h2>
-            <Badge variant="secondary" className="font-mono text-sm px-2">
-              {cart.length} أصناف
+        <div style={{
+          width: 360,
+          flexShrink: 0,
+          borderRight: "1px solid hsl(var(--border))",
+          background: "hsl(var(--card))",
+          display: "flex",
+          flexDirection: "column",
+          height: "100%",
+          boxShadow: "-4px 0 24px -12px rgba(0,0,0,0.1)",
+          zIndex: 10,
+        }}>
+          {/* Cart Header */}
+          <div style={{
+            padding: "14px 16px",
+            borderBottom: "1px solid hsl(var(--border))",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            background: "hsl(var(--muted) / 0.3)",
+          }}>
+            <h2 style={{ fontWeight: 700, fontSize: 18, margin: 0 }}>الطلب الحالي</h2>
+            <Badge variant="secondary" style={{ fontFamily: "monospace", fontSize: 13 }}>
+              {cart.reduce((sum, item) => sum + item.quantity, 0)} صنف
             </Badge>
           </div>
 
-          <ScrollArea className="flex-1 p-4">
-            <div className="space-y-4">
-              {cart.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-muted-foreground py-12 space-y-4">
-                  <div className="w-20 h-20 rounded-full border-2 border-dashed flex items-center justify-center text-muted/50">
-                    <Trash2 className="w-8 h-8" />
-                  </div>
-                  <p>الطلب فارغ حالياً</p>
+          {/* Cart Items */}
+          <div style={{ flex: 1, overflowY: "auto", padding: 12 }}>
+            {cart.length === 0 ? (
+              <div style={{
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "hsl(var(--muted-foreground))",
+                gap: 12,
+                padding: "48px 0",
+              }}>
+                <div style={{
+                  width: 64,
+                  height: 64,
+                  borderRadius: "50%",
+                  border: "2px dashed hsl(var(--border))",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}>
+                  <ShoppingCart style={{ width: 28, height: 28, opacity: 0.4 }} />
                 </div>
-              ) : (
-                cart.map(item => (
-                  <div key={item.product.id} className="flex gap-3 bg-background border rounded-lg p-3 shadow-sm relative group">
-                    <div className="w-16 h-16 rounded-md overflow-hidden bg-muted shrink-0">
+                <p style={{ margin: 0, fontSize: 14 }}>الطلب فارغ حالياً</p>
+              </div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {cart.map(item => (
+                  <div
+                    key={item.product.id}
+                    style={{
+                      display: "flex",
+                      gap: 12,
+                      background: "hsl(var(--background))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: 10,
+                      padding: 10,
+                    }}
+                  >
+                    {/* Item Image */}
+                    <div style={{
+                      width: 56,
+                      height: 56,
+                      borderRadius: 8,
+                      overflow: "hidden",
+                      background: "hsl(var(--primary) / 0.08)",
+                      flexShrink: 0,
+                    }}>
                       {item.product.image ? (
-                        <img src={item.product.image} alt={item.product.name} className="w-full h-full object-cover" />
+                        <img
+                          src={item.product.image}
+                          alt={item.product.name}
+                          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                        />
                       ) : (
-                        <div className="w-full h-full bg-primary/10" />
+                        <div style={{ width: "100%", height: "100%", background: "hsl(var(--primary) / 0.1)" }} />
                       )}
                     </div>
-                    
-                    <div className="flex-1 flex flex-col justify-between min-w-0">
-                      <div className="flex justify-between items-start gap-2">
-                        <h4 className="font-semibold text-sm line-clamp-2">{item.product.name}</h4>
-                        <span className="font-bold text-sm shrink-0">{formatPrice(item.product.price * item.quantity)}</span>
+
+                    <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", minWidth: 0 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
+                        <h4 style={{ fontWeight: 600, fontSize: 13, margin: 0, lineHeight: 1.4 }}>{item.product.name}</h4>
+                        <span style={{ fontWeight: 700, fontSize: 13, flexShrink: 0, color: "hsl(var(--foreground))" }}>
+                          {formatPrice(item.product.price * item.quantity)}
+                        </span>
                       </div>
-                      
-                      <div className="flex items-center justify-between mt-2">
-                        <div className="flex items-center border rounded-md overflow-hidden shadow-sm">
-                          <button 
-                            className="w-8 h-8 flex items-center justify-center bg-muted/50 hover:bg-muted transition-colors"
+
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 8 }}>
+                        {/* Quantity Controls */}
+                        <div style={{
+                          display: "flex",
+                          alignItems: "center",
+                          border: "1px solid hsl(var(--border))",
+                          borderRadius: 8,
+                          overflow: "hidden",
+                        }}>
+                          <button
                             onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                            style={{
+                              width: 30,
+                              height: 30,
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              background: "hsl(var(--muted) / 0.5)",
+                              border: "none",
+                              cursor: "pointer",
+                              fontFamily: "inherit",
+                            }}
                           >
-                            <Minus className="w-3.5 h-3.5" />
+                            <Minus style={{ width: 12, height: 12 }} />
                           </button>
-                          <span className="w-8 h-8 flex items-center justify-center font-mono text-sm font-medium bg-background">
+                          <span style={{
+                            width: 32,
+                            height: 30,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            fontFamily: "monospace",
+                            fontSize: 14,
+                            fontWeight: 600,
+                          }}>
                             {item.quantity}
                           </span>
-                          <button 
-                            className="w-8 h-8 flex items-center justify-center bg-muted/50 hover:bg-muted transition-colors text-primary"
+                          <button
                             onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                            style={{
+                              width: 30,
+                              height: 30,
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              background: "hsl(var(--muted) / 0.5)",
+                              border: "none",
+                              cursor: "pointer",
+                              color: "hsl(var(--primary))",
+                              fontFamily: "inherit",
+                            }}
                           >
-                            <Plus className="w-3.5 h-3.5" />
+                            <Plus style={{ width: 12, height: 12 }} />
                           </button>
                         </div>
-                        
-                        <button 
-                          className="w-8 h-8 flex items-center justify-center text-destructive hover:bg-destructive/10 rounded-md transition-colors opacity-0 group-hover:opacity-100"
+
+                        {/* Delete Button */}
+                        <button
                           onClick={() => removeFromCart(item.product.id)}
+                          style={{
+                            width: 30,
+                            height: 30,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            border: "none",
+                            background: "transparent",
+                            cursor: "pointer",
+                            color: "hsl(var(--destructive))",
+                            borderRadius: 6,
+                            fontFamily: "inherit",
+                          }}
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 style={{ width: 14, height: 14 }} />
                         </button>
                       </div>
                     </div>
                   </div>
-                ))
-              )}
-            </div>
-          </ScrollArea>
+                ))}
+              </div>
+            )}
+          </div>
 
-          <div className="p-4 border-t bg-card mt-auto space-y-4">
-            <div className="flex justify-between items-center text-lg font-bold">
-              <span>الإجمالي</span>
-              <span className="text-2xl text-primary">{formatPrice(cartTotal)}</span>
+          {/* Cart Footer */}
+          <div style={{
+            padding: 16,
+            borderTop: "1px solid hsl(var(--border))",
+            background: "hsl(var(--card))",
+            display: "flex",
+            flexDirection: "column",
+            gap: 14,
+          }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span style={{ fontWeight: 700, fontSize: 16 }}>الإجمالي</span>
+              <span style={{ fontWeight: 800, fontSize: 24, color: "hsl(var(--primary))" }}>
+                {formatPrice(cartTotal)}
+              </span>
             </div>
-            
-            <div className="grid grid-cols-2 gap-3">
-              <Button 
-                variant="outline" 
-                className="w-full text-destructive border-destructive/20 hover:bg-destructive/10 hover:text-destructive"
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <Button
+                variant="outline"
                 onClick={clearCart}
                 disabled={cart.length === 0}
+                style={{ color: "hsl(var(--destructive))", borderColor: "hsl(var(--destructive) / 0.3)" }}
               >
                 مسح الكل
               </Button>
-              <Button 
-                className="w-full text-base font-bold h-auto py-3 shadow-md hover:shadow-lg"
+              <Button
                 onClick={handleCheckout}
                 disabled={cart.length === 0}
+                style={{ fontWeight: 700, fontSize: 15 }}
               >
                 إتمام الطلب
               </Button>
             </div>
           </div>
         </div>
+
       </div>
     </Layout>
   );
