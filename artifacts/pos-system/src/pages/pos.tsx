@@ -86,56 +86,43 @@ export default function POSPage() {
               paddingBottom: 32
             }}>
               {filteredProducts.map(product => (
-                <button
+                <div
                   key={product.id}
-                  onClick={() => {
-                    addToCart(product);
-                  }}
                   style={{
                     display: "flex",
                     flexDirection: "column",
                     textAlign: "right",
-                    borderRadius: 12,
+                    borderRadius: 14,
                     border: "1px solid hsl(var(--border))",
                     background: "hsl(var(--card))",
-                    padding: 12,
-                    cursor: "pointer",
-                    transition: "box-shadow 0.15s, border-color 0.15s, transform 0.1s",
-                    boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
-                    fontFamily: "inherit",
-                    position: "relative",
                     overflow: "hidden",
+                    boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
+                    transition: "box-shadow 0.15s, border-color 0.15s, transform 0.1s",
+                    cursor: "pointer",
                   }}
                   onMouseEnter={e => {
-                    (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 4px 12px rgba(0,0,0,0.12)";
-                    (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(var(--primary) / 0.5)";
-                    (e.currentTarget as HTMLButtonElement).style.transform = "translateY(-2px)";
+                    (e.currentTarget as HTMLDivElement).style.boxShadow = "0 4px 16px rgba(0,0,0,0.1)";
+                    (e.currentTarget as HTMLDivElement).style.borderColor = "hsl(var(--primary) / 0.4)";
+                    (e.currentTarget as HTMLDivElement).style.transform = "translateY(-2px)";
                   }}
                   onMouseLeave={e => {
-                    (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 1px 3px rgba(0,0,0,0.06)";
-                    (e.currentTarget as HTMLButtonElement).style.borderColor = "hsl(var(--border))";
-                    (e.currentTarget as HTMLButtonElement).style.transform = "translateY(0)";
+                    (e.currentTarget as HTMLDivElement).style.boxShadow = "0 1px 3px rgba(0,0,0,0.06)";
+                    (e.currentTarget as HTMLDivElement).style.borderColor = "hsl(var(--border))";
+                    (e.currentTarget as HTMLDivElement).style.transform = "translateY(0)";
                   }}
-                  onMouseDown={e => {
-                    (e.currentTarget as HTMLButtonElement).style.transform = "scale(0.97)";
-                  }}
-                  onMouseUp={e => {
-                    (e.currentTarget as HTMLButtonElement).style.transform = "translateY(-2px)";
-                  }}
+                  onClick={() => addToCart(product)}
                 >
                   {/* Product Image */}
                   <div style={{
                     width: "100%",
                     aspectRatio: "1 / 1",
-                    borderRadius: 8,
-                    overflow: "hidden",
-                    marginBottom: 10,
-                    background: "hsl(var(--primary) / 0.08)",
+                    background: "hsl(var(--primary) / 0.06)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     color: "hsl(var(--primary) / 0.3)",
                     fontSize: 13,
+                    flexShrink: 0,
                   }}>
                     {product.image ? (
                       <img
@@ -149,31 +136,58 @@ export default function POSPage() {
                     )}
                   </div>
 
-                  {/* Product Name */}
-                  <div style={{
-                    fontWeight: 600,
-                    fontSize: 14,
-                    lineHeight: 1.4,
-                    color: "hsl(var(--foreground))",
-                    marginBottom: 6,
-                    overflow: "hidden",
-                    display: "-webkit-box",
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: "vertical",
-                  }}>
-                    {product.name}
+                  {/* Product Info */}
+                  <div style={{ padding: "10px 10px 0" }}>
+                    <div style={{
+                      fontWeight: 600,
+                      fontSize: 13,
+                      lineHeight: 1.4,
+                      color: "hsl(var(--foreground))",
+                      overflow: "hidden",
+                      display: "-webkit-box",
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: "vertical",
+                      minHeight: 36,
+                    }}>
+                      {product.name}
+                    </div>
+                    <div style={{
+                      fontWeight: 700,
+                      fontSize: 14,
+                      color: "hsl(var(--primary))",
+                      marginTop: 4,
+                    }}>
+                      {formatPrice(product.price)}
+                    </div>
                   </div>
 
-                  {/* Product Price */}
-                  <div style={{
-                    fontWeight: 700,
-                    fontSize: 15,
-                    color: "hsl(var(--primary))",
-                    marginTop: "auto",
-                  }}>
-                    {formatPrice(product.price)}
-                  </div>
-                </button>
+                  {/* Add to Cart Button */}
+                  <button
+                    onClick={e => { e.stopPropagation(); addToCart(product); toast.success(`تم إضافة ${product.name}`); }}
+                    style={{
+                      margin: "8px 10px 10px",
+                      padding: "7px 0",
+                      borderRadius: 9,
+                      border: "none",
+                      background: "hsl(var(--primary))",
+                      color: "white",
+                      fontWeight: 700,
+                      fontSize: 13,
+                      cursor: "pointer",
+                      fontFamily: "inherit",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 5,
+                      transition: "opacity 0.15s",
+                    }}
+                    onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.opacity = "0.88"; }}
+                    onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.opacity = "1"; }}
+                  >
+                    <Plus style={{ width: 15, height: 15 }} />
+                    إضافة للسلة
+                  </button>
+                </div>
               ))}
 
               {filteredProducts.length === 0 && (
