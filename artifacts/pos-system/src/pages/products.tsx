@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { Layout } from "@/components/layout";
 import { useProducts, Product } from "@/hooks/use-products";
 import { formatPrice } from "@/lib/format";
+import { useUser } from "@clerk/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,7 +25,9 @@ const productSchema = z.object({
 type ProductFormValues = z.infer<typeof productSchema>;
 
 export default function ProductsPage() {
-  const { products, addProduct, updateProduct, deleteProduct } = useProducts();
+  const { user } = useUser();
+  const userId = user?.id ?? "guest";
+  const { products, addProduct, updateProduct, deleteProduct } = useProducts(userId);
   const [search, setSearch] = useState("");
   
   const [isFormOpen, setIsFormOpen] = useState(false);

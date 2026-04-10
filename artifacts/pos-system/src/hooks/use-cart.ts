@@ -6,8 +6,9 @@ export type CartItem = {
   quantity: number;
 };
 
-export function useCart() {
-  const [cart, setCart] = useLocalStorage<CartItem[]>('pos-cart', []);
+export function useCart(userId: string) {
+  const storageKey = `pos-cart-${userId}`;
+  const [cart, setCart] = useLocalStorage<CartItem[]>(storageKey, []);
 
   const addToCart = (product: Product) => {
     setCart((prev) => {

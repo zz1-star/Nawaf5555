@@ -19,19 +19,21 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 ## Artifacts
 
 ### POS System (`artifacts/pos-system`)
-- **Type**: React + Vite web app (frontend-only, no backend)
+- **Type**: React + Vite web app (frontend-only with Clerk auth)
 - **Preview path**: `/`
 - **Description**: Arabic RTL Point of Sale system for fast-food restaurants
+- **Auth**: Clerk authentication (Google + email) — each user has isolated data
 - **Features**:
-  - Product management (CRUD) with localStorage persistence
+  - Google / email sign-in with Clerk auth
+  - Per-user product management (CRUD) scoped by Clerk user ID in localStorage
   - Cashier view with product grid and cart sidebar
   - Category filtering (dynamic categories from products)
   - Cart with quantity controls, item removal, clear all
   - Order completion with total in SAR (ر.س)
   - Image upload (base64 in localStorage)
   - Responsive design (desktop + mobile)
-  - Seeded with 5 default products
-- **No backend**: All data stored in localStorage, no API calls
+  - Seeded with 5 default products per new user
+- **Storage**: All data stored in `pos-products-{userId}` / `pos-cart-{userId}` in localStorage
 
 ## Key Commands
 

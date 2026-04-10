@@ -7,10 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Plus, Minus, Trash2, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { useUser } from "@clerk/react";
 
 export default function POSPage() {
-  const { products } = useProducts();
-  const { cart, addToCart, updateQuantity, removeFromCart, clearCart, cartTotal } = useCart();
+  const { user, isLoaded } = useUser();
+  const userId = user?.id ?? "guest";
+  const { products } = useProducts(userId);
+  const { cart, addToCart, updateQuantity, removeFromCart, clearCart, cartTotal } = useCart(userId);
+
   const [selectedCategory, setSelectedCategory] = useState<string>("الكل");
 
   const categories = useMemo(() => {
@@ -28,6 +32,16 @@ export default function POSPage() {
     clearCart();
     toast.success("تم إتمام الطلب بنجاح");
   };
+
+  if (!isLoaded) {
+    return (
+      <Layout>
+        <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center" }}>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 16 }}>جارٍ التحميل...</div>
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout>

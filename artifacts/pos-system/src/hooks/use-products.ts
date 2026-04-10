@@ -5,7 +5,7 @@ export type Product = {
   name: string;
   price: number;
   category: string;
-  image: string; // base64
+  image: string;
 };
 
 const DEFAULT_PRODUCTS: Product[] = [
@@ -16,8 +16,9 @@ const DEFAULT_PRODUCTS: Product[] = [
   { id: '5', name: 'ايس كريم', price: 12, category: 'حلويات', image: '' },
 ];
 
-export function useProducts() {
-  const [products, setProducts] = useLocalStorage<Product[]>('pos-products', DEFAULT_PRODUCTS);
+export function useProducts(userId: string) {
+  const storageKey = `pos-products-${userId}`;
+  const [products, setProducts] = useLocalStorage<Product[]>(storageKey, DEFAULT_PRODUCTS);
 
   const addProduct = (product: Omit<Product, 'id'>) => {
     const newProduct = { ...product, id: crypto.randomUUID() };
